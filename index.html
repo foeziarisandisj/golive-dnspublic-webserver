@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webserver dan DNS Public</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      color: #667eea;
+      font-size: 32px;
+    }
+
+    .content-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+
+    .step {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f8f9ff;
+      border-left: 4px solid #667eea;
+      border-radius: 8px;
+    }
+
+    .step h3 {
+      color: #667eea;
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    .step-number {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 10px;
+      font-weight: bold;
+    }
+
+    .substep {
+      margin-left: 40px;
+      margin-top: 15px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .substep h4 {
+      color: #764ba2;
+      margin-top: 0;
+      font-size: 16px;
+    }
+
+    .code-block {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .highlight {
+      background: #fff3cd;
+      padding: 15px;
+      border-left: 4px solid #ffc107;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    .cta-section {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .cta-section h2 {
+      color: #667eea;
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+
+    .quiz-section {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-top: 30px;
+    }
+
+    .quiz-section h2 {
+      color: #667eea;
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .question {
+      margin-bottom: 25px;
+      padding: 20px;
+      background: #f8f9ff;
+      border-radius: 8px;
+    }
+
+    .question h4 {
+      color: #764ba2;
+      margin-top: 0;
+    }
+
+    .options {
+      margin-top: 15px;
+    }
+
+    .option {
+      display: block;
+      padding: 12px 15px;
+      margin: 8px 0;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .option:hover {
+      border-color: #667eea;
+      background: #f0f4ff;
+    }
+
+    .option input[type="radio"] {
+      margin-right: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .btn {
+      background: #667eea;
+      color: white;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .back-btn {
+      background: #764ba2;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .back-btn:hover {
+      background: #5d3a7f;
+      transform: translateY(-2px);
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .result.success {
+      background: #d4edda;
+      color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+
+    .result.warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 2px solid #ffc107;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    ul {
+      line-height: 1.8;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .info-box {
+      background: #e3f2fd;
+      padding: 15px;
+      border-left: 4px solid #2196f3;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .password-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .password-box {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .password-box h3 {
+      color: #667eea;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .password-box p {
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .password-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .password-input.error {
+      border-color: #dc3545;
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .error-message {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: -10px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .lock-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div id="material-page" class="page active">
+    <div class="header">
+     <h1 id="page-title">📡 Webserver dan DNS Public</h1>
+     <p>Panduan Lengkap Konfigurasi DNS Public dan Web Server</p>
+    </div>
+    <div class="content-card">
+     <h2>🎯 Alur Pengerjaan</h2>
+     <div class="step">
+      <h3><span class="step-number">1</span>Membuat DNS Public</h3>
+      <p>DNS Public adalah layanan yang menerjemahkan nama domain menjadi alamat IP. Kita akan menggunakan Domainesia sebagai penyedia layanan DNS.</p>
+      <div class="substep">
+       <h4>Langkah-langkah di Domainesia:</h4>
+       <ul>
+        <li>Buka website <strong>domainesia.com</strong> dan login ke akun Anda</li>
+        <li>Pilih menu <strong>"Domain"</strong> di dashboard</li>
+        <li>Klik <strong>"Beli Domain Baru"</strong> atau pilih domain yang sudah ada</li>
+        <li>Cari nama domain yang diinginkan (contoh: websaya.com)</li>
+        <li>Lakukan pembayaran dan tunggu aktivasi domain</li>
+        <li>Setelah aktif, masuk ke <strong>"Kelola Domain"</strong></li>
+        <li>Catat <strong>nameserver</strong> yang diberikan oleh Domainesia</li>
+       </ul>
+      </div>
+      <div class="info-box"><strong>💡 Catatan:</strong> Nameserver biasanya berbentuk ns1.domainesia.com dan ns2.domainesia.com
+      </div>
+     </div>
+     <div class="step">
+      <h3><span class="step-number">2</span>Forward Nameserver ke Cloudflare</h3>
+      <p>Cloudflare menyediakan layanan DNS yang lebih cepat, aman, dan memiliki fitur CDN gratis.</p>
+      <div class="substep">
+       <h4>Alasan menggunakan Cloudflare:</h4>
+       <ul>
+        <li><strong>Kecepatan:</strong> DNS resolver Cloudflare sangat cepat (1.1.1.1)</li>
+        <li><strong>Keamanan:</strong> Perlindungan DDoS dan SSL gratis</li>
+        <li><strong>CDN:</strong> Konten website lebih cepat diakses dari berbagai lokasi</li>
+        <li><strong>Analytics:</strong> Statistik traffic website yang detail</li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Langkah-langkah Forward ke Cloudflare:</h4>
+       <ul>
+        <li>Buat akun di <strong>cloudflare.com</strong></li>
+        <li>Klik <strong>"Add a Site"</strong> dan masukkan domain Anda</li>
+        <li>Pilih paket <strong>Free</strong> dan klik Continue</li>
+        <li>Cloudflare akan scan DNS records yang ada</li>
+        <li>Cloudflare akan memberikan 2 nameserver baru (contoh: ns1.cloudflare.com)</li>
+        <li>Kembali ke <strong>Domainesia</strong>, masuk ke pengaturan domain</li>
+        <li>Ganti nameserver dari Domainesia ke nameserver Cloudflare</li>
+        <li>Simpan perubahan</li>
+       </ul>
+      </div>
+      <div class="highlight"><strong>⏱️ Waktu Propagasi:</strong> Perubahan nameserver membutuhkan waktu propagasi 1-24 jam. Selama masa ini, DNS akan tersebar ke seluruh server DNS di dunia. Anda bisa cek status propagasi di whatsmydns.net
+      </div>
+     </div>
+     <div class="step">
+      <h3><span class="step-number">3</span>Pengelolaan DNS di Cloudflare</h3>
+      <p>Setelah nameserver aktif, kita akan mengarahkan domain ke IP public server.</p>
+      <div class="substep">
+       <h4>Cek IP Public Server:</h4>
+       <p>Di server Debian, jalankan perintah:</p>
+       <div class="code-block">
+        curl ifconfig.me
+       </div>
+       <p>atau</p>
+       <div class="code-block">
+        curl icanhazip.com
+       </div>
+       <p>Catat IP public yang muncul (contoh: 103.123.45.67)</p>
+      </div>
+      <div class="substep">
+       <h4>Konfigurasi DNS Record di Cloudflare:</h4>
+       <ul>
+        <li>Login ke dashboard Cloudflare</li>
+        <li>Pilih domain Anda</li>
+        <li>Klik menu <strong>"DNS"</strong></li>
+        <li>Klik <strong>"Add record"</strong></li>
+        <li>Pilih Type: <strong>A</strong></li>
+        <li>Name: <strong>@</strong> (untuk root domain) atau <strong>www</strong></li>
+        <li>IPv4 address: Masukkan <strong>IP public server</strong> Anda</li>
+        <li>Proxy status: <strong>Proxied</strong> (ikon awan oranye)</li>
+        <li>Klik <strong>Save</strong></li>
+       </ul>
+      </div>
+      <div class="info-box"><strong>💡 Tips:</strong> Buat 2 record, satu untuk @ (domain.com) dan satu untuk www (www.domain.com) agar keduanya bisa diakses
+      </div>
+     </div>
+     <div class="step">
+      <h3><span class="step-number">4</span>Instalasi Web Server di Debian</h3>
+      <p>Kita akan menginstall service PHP, MariaDB, dan phpMyAdmin untuk menjalankan web server.</p>
+      <div class="substep">
+       <h4>Update sistem terlebih dahulu:</h4>
+       <div class="code-block">
+        sudo apt update &amp;&amp; sudo apt upgrade -y
+       </div>
+      </div>
+      <div class="substep">
+       <h4>Install PHP:</h4>
+       <div class="code-block">
+        sudo apt install php php-mysql php-mbstring php-zip php-gd php-json php-curl -y
+       </div>
+       <p>PHP akan otomatis menginstall Apache sebagai web server</p>
+      </div>
+      <div class="substep">
+       <h4>Install MariaDB Server:</h4>
+       <div class="code-block">
+        sudo apt install mariadb-server -y
+       </div>
+       <p>Amankan instalasi MariaDB:</p>
+       <div class="code-block">
+        sudo mysql_secure_installation
+       </div>
+       <ul>
+        <li>Tekan <strong>Enter</strong> untuk password root saat ini (kosong)</li>
+        <li>Ketik <strong>Y</strong> untuk set root password</li>
+        <li>Masukkan password baru untuk root database</li>
+        <li>Ketik <strong>Y</strong> untuk semua pertanyaan keamanan selanjutnya</li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Install phpMyAdmin:</h4>
+       <div class="code-block">
+        sudo apt install phpmyadmin -y
+       </div>
+       <ul>
+        <li>Pilih <strong>apache2</strong> dengan menekan Spasi, lalu Enter</li>
+        <li>Pilih <strong>Yes</strong> untuk konfigurasi database dengan dbconfig-common</li>
+        <li>Masukkan password root MySQL yang sudah dibuat sebelumnya</li>
+        <li>Buat password baru untuk user phpMyAdmin</li>
+        <li>Konfirmasi password phpMyAdmin</li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Restart Apache untuk menerapkan perubahan:</h4>
+       <div class="code-block">
+        sudo systemctl restart apache2
+       </div>
+      </div>
+      <div class="substep">
+       <h4>Verifikasi instalasi:</h4>
+       <p>Cek status service yang berjalan:</p>
+       <div class="code-block">
+        sudo systemctl status apache2<br>
+        sudo systemctl status mariadb
+       </div>
+       <p>Akses phpMyAdmin di browser lokal:</p>
+       <div class="code-block">
+        http://localhost/phpmyadmin
+       </div>
+      </div>
+      <div class="info-box"><strong>💡 Catatan:</strong> SSH biasanya sudah terinstall default di Debian. Jika belum, install dengan: sudo apt install openssh-server -y
+      </div>
+     </div>
+     <div class="step">
+      <h3><span class="step-number">5</span>Konfigurasi FTP dengan SSH dan Upload Web</h3>
+      <p>Kita akan menggunakan SFTP (SSH File Transfer Protocol) untuk upload file website.</p>
+      <div class="substep">
+       <h4>Aktifkan login root SSH (opsional, untuk development):</h4>
+       <div class="code-block">
+        sudo nano /etc/ssh/sshd_config
+       </div>
+       <p>Cari baris <strong>PermitRootLogin</strong> dan ubah menjadi:</p>
+       <div class="code-block">
+        PermitRootLogin yes
+       </div>
+       <p>Simpan (Ctrl+O) dan keluar (Ctrl+X), lalu restart SSH:</p>
+       <div class="code-block">
+        sudo systemctl restart ssh
+       </div>
+      </div>
+      <div class="highlight"><strong>⚠️ Peringatan Keamanan:</strong> Login root SSH sebaiknya hanya untuk development. Di production, gunakan user biasa dengan sudo privileges.
+      </div>
+      <div class="substep">
+       <h4>Upload file dengan WinSCP:</h4>
+       <ul>
+        <li>Download dan install <strong>WinSCP</strong> dari winscp.net</li>
+        <li>Buka WinSCP dan klik <strong>New Site</strong></li>
+        <li>File protocol: <strong>SFTP</strong></li>
+        <li>Host name: <strong>IP public server</strong> Anda</li>
+        <li>Port: <strong>22</strong></li>
+        <li>User name: <strong>root</strong></li>
+        <li>Password: <strong>password root server</strong></li>
+        <li>Klik <strong>Login</strong></li>
+        <li>Navigate ke folder <strong>/var/www/html/</strong></li>
+        <li>Upload file website Anda ke folder tersebut</li>
+        <li>Set permission file menjadi <strong>644</strong> dan folder <strong>755</strong></li>
+       </ul>
+      </div>
+     </div>
+     <div class="step">
+      <h3><span class="step-number">6</span>Port Forwarding dari Public ke Private IP</h3>
+      <p>Jika server berada di belakang router Mikrotik, kita perlu forward port dari IP public ke IP private server menggunakan NAT.</p>
+      <div class="substep">
+       <h4>Cek IP Private Server:</h4>
+       <div class="code-block">
+        ip addr show
+       </div>
+       <p>atau</p>
+       <div class="code-block">
+        hostname -I
+       </div>
+       <p>Catat IP private (contoh: 192.168.88.100)</p>
+      </div>
+      <div class="substep">
+       <h4>Konfigurasi Port Forwarding di Mikrotik:</h4>
+       <p><strong>Metode 1: Menggunakan Winbox (GUI)</strong></p>
+       <ul>
+        <li>Buka aplikasi <strong>Winbox</strong> dan login ke router Mikrotik</li>
+        <li>Klik menu <strong>IP → Firewall</strong></li>
+        <li>Pilih tab <strong>NAT</strong></li>
+        <li>Klik tombol <strong>+</strong> (Add) untuk menambah rule baru</li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Konfigurasi Rule NAT untuk HTTP (Port 80):</h4>
+       <p><strong>Tab General:</strong></p>
+       <ul>
+        <li>Chain: <strong>dstnat</strong></li>
+        <li>Protocol: <strong>6 (tcp)</strong></li>
+        <li>Dst. Port: <strong>80</strong></li>
+        <li>In. Interface: <strong>ether1</strong> (interface WAN/Internet)</li>
+       </ul>
+       <p><strong>Tab Action:</strong></p>
+       <ul>
+        <li>Action: <strong>dst-nat</strong></li>
+        <li>To Addresses: <strong>192.168.88.100</strong> (IP private server)</li>
+        <li>To Ports: <strong>80</strong></li>
+       </ul>
+       <p>Klik <strong>OK</strong> untuk menyimpan</p>
+      </div>
+      <div class="substep">
+       <h4>Konfigurasi Rule NAT untuk HTTPS (Port 443):</h4>
+       <p>Ulangi langkah yang sama dengan konfigurasi:</p>
+       <ul>
+        <li>Chain: <strong>dstnat</strong></li>
+        <li>Protocol: <strong>6 (tcp)</strong></li>
+        <li>Dst. Port: <strong>443</strong></li>
+        <li>In. Interface: <strong>ether1</strong></li>
+        <li>Action: <strong>dst-nat</strong></li>
+        <li>To Addresses: <strong>192.168.88.100</strong></li>
+        <li>To Ports: <strong>443</strong></li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Konfigurasi Rule NAT untuk SSH (Port 22):</h4>
+       <p>Untuk remote management server:</p>
+       <ul>
+        <li>Chain: <strong>dstnat</strong></li>
+        <li>Protocol: <strong>6 (tcp)</strong></li>
+        <li>Dst. Port: <strong>22</strong></li>
+        <li>In. Interface: <strong>ether1</strong></li>
+        <li>Action: <strong>dst-nat</strong></li>
+        <li>To Addresses: <strong>192.168.88.100</strong></li>
+        <li>To Ports: <strong>22</strong></li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Metode 2: Menggunakan Terminal (CLI)</h4>
+       <p>Alternatif konfigurasi via terminal Mikrotik:</p>
+       <div class="code-block">
+        /ip firewall nat add chain=dstnat protocol=tcp dst-port=80 in-interface=ether1 action=dst-nat to-addresses=192.168.88.100 to-ports=80 comment="HTTP to Web Server"
+       </div>
+       <div class="code-block">
+        /ip firewall nat add chain=dstnat protocol=tcp dst-port=443 in-interface=ether1 action=dst-nat to-addresses=192.168.88.100 to-ports=443 comment="HTTPS to Web Server"
+       </div>
+       <div class="code-block">
+        /ip firewall nat add chain=dstnat protocol=tcp dst-port=22 in-interface=ether1 action=dst-nat to-addresses=192.168.88.100 to-ports=22 comment="SSH to Web Server"
+       </div>
+      </div>
+      <div class="substep">
+       <h4>Verifikasi Rule NAT:</h4>
+       <p>Cek apakah rule sudah terbuat dengan benar:</p>
+       <div class="code-block">
+        /ip firewall nat print
+       </div>
+       <p>Pastikan rule dengan chain=dstnat dan action=dst-nat sudah muncul</p>
+      </div>
+      <div class="highlight"><strong>⚠️ Penting:</strong> Pastikan interface WAN Anda benar (ether1, pppoe-out1, dll). Sesuaikan dengan konfigurasi jaringan Anda. Gunakan perintah <code>/interface print</code> untuk melihat daftar interface.
+      </div>
+      <div class="info-box"><strong>💡 Penjelasan NAT Rules:</strong><br>
+        • <strong>Chain dstnat</strong> = Destination NAT, mengubah tujuan paket yang masuk<br>
+        • <strong>Protocol tcp</strong> = Protokol TCP untuk HTTP/HTTPS/SSH<br>
+        • <strong>Dst. Port</strong> = Port tujuan dari internet<br>
+        • <strong>In. Interface</strong> = Interface yang menerima koneksi dari internet<br>
+        • <strong>Action dst-nat</strong> = Redirect ke IP dan port internal<br>
+        • <strong>To Addresses</strong> = IP private server tujuan<br>
+        • <strong>To Ports</strong> = Port di server tujuan
+      </div>
+     </div>
+     <div class="step">
+      <h3><span class="step-number">7</span>Pengujian dan Verifikasi</h3>
+      <p>Langkah terakhir adalah menguji apakah konfigurasi berhasil.</p>
+      <div class="substep">
+       <h4>Cara Pengujian:</h4>
+       <ul>
+        <li>Gunakan perangkat di <strong>luar jaringan server</strong> (gunakan data seluler atau jaringan lain)</li>
+        <li>Buka browser dan akses domain Anda (contoh: http://websaya.com)</li>
+        <li>Jika halaman website muncul, berarti konfigurasi <strong>BERHASIL</strong> ✅</li>
+        <li>Jika tidak muncul, cek:</li>
+        <li style="margin-left: 20px;">- Apakah DNS sudah propagasi? (cek di whatsmydns.net)</li>
+        <li style="margin-left: 20px;">- Apakah port forwarding sudah benar?</li>
+        <li style="margin-left: 20px;">- Apakah Apache sudah running? (sudo systemctl status apache2)</li>
+        <li style="margin-left: 20px;">- Apakah firewall memblokir? (sudo ufw status)</li>
+       </ul>
+      </div>
+      <div class="substep">
+       <h4>Pengujian Tambahan:</h4>
+       <div class="code-block">
+        ping websaya.com
+       </div>
+       <p>Pastikan IP yang muncul adalah IP public server Anda</p>
+       <div class="code-block">
+        nslookup websaya.com
+       </div>
+       <p>Cek apakah DNS record sudah benar</p>
+      </div>
+      <div class="highlight"><strong>✅ Kesimpulan:</strong> Jika website dapat diakses dari jaringan luar menggunakan nama domain, maka instalasi dan konfigurasi DNS Public serta Web Server telah berhasil dilakukan dengan sempurna!
+      </div>
+     </div>
+    </div>
+    <div class="cta-section">
+     <h2>🎯 Siap Menguji Pemahaman Anda?</h2>
+     <p style="color: #666; margin-bottom: 25px;">Setelah mempelajari materi di atas, saatnya mengerjakan quiz untuk menguji pemahaman Anda!</p><button class="btn" id="go-to-quiz">Mulai Quiz 📝</button>
+    </div>
+   </div>
+   <div id="quiz-page" class="page">
+    <div id="password-overlay" class="password-overlay">
+     <div class="password-box">
+      <div class="lock-icon">
+       🔒
+      </div>
+      <h3>Quiz Terkunci</h3>
+      <p>Masukkan password untuk mengakses quiz</p><input type="password" id="quiz-password" class="password-input" placeholder="Masukkan password" autocomplete="off">
+      <div id="password-error" class="error-message">
+       ❌ Password salah! Coba lagi.
+      </div><button class="btn" id="unlock-quiz">Buka Quiz</button>
+     </div>
+    </div>
+    <div class="quiz-section"><button class="back-btn" id="back-to-material">← Kembali ke Materi</button>
+     <h2 id="quiz-title">📝 Quiz Pemahaman Materi</h2>
+     <p style="text-align: center; color: #666;">Uji pemahaman Anda tentang Webserver dan DNS Public</p>
+     <form id="quiz-form">
+      <div class="form-group"><label for="student-name">Nama Lengkap:</label> <input type="text" id="student-name" required placeholder="Masukkan nama Anda">
+      </div>
+      <div class="question">
+       <h4>1. Apa fungsi utama dari DNS Public?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q1" value="a" required> Menyimpan file website di server </label> <label class="option"> <input type="radio" name="q1" value="b"> Menerjemahkan nama domain menjadi alamat IP </label> <label class="option"> <input type="radio" name="q1" value="c"> Mengamankan koneksi internet </label> <label class="option"> <input type="radio" name="q1" value="d"> Mengelola database server </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>2. Mengapa kita perlu forward nameserver dari Domainesia ke Cloudflare?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q2" value="a" required> Karena Domainesia tidak menyediakan DNS </label> <label class="option"> <input type="radio" name="q2" value="b"> Untuk mendapatkan kecepatan, keamanan, dan fitur CDN gratis </label> <label class="option"> <input type="radio" name="q2" value="c"> Karena wajib menggunakan Cloudflare </label> <label class="option"> <input type="radio" name="q2" value="d"> Untuk menghemat biaya hosting </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>3. Perintah apa yang digunakan untuk mengecek IP public server di Linux?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q3" value="a" required> ipconfig </label> <label class="option"> <input type="radio" name="q3" value="b"> curl ifconfig.me </label> <label class="option"> <input type="radio" name="q3" value="c"> netstat -a </label> <label class="option"> <input type="radio" name="q3" value="d"> ping localhost </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>4. Service apa saja yang diinstall untuk web server di materi ini?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q4" value="a" required> Apache, Nginx, dan MySQL </label> <label class="option"> <input type="radio" name="q4" value="b"> PHP, MariaDB, dan phpMyAdmin </label> <label class="option"> <input type="radio" name="q4" value="c"> Node.js, MongoDB, dan Express </label> <label class="option"> <input type="radio" name="q4" value="d"> IIS, MSSQL, dan ASP.NET </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>5. Port berapa yang digunakan untuk protokol SFTP/SSH?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q5" value="a" required> Port 21 </label> <label class="option"> <input type="radio" name="q5" value="b"> Port 22 </label> <label class="option"> <input type="radio" name="q5" value="c"> Port 80 </label> <label class="option"> <input type="radio" name="q5" value="d"> Port 443 </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>6. Di Mikrotik, chain apa yang digunakan untuk Port Forwarding?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q6" value="a" required> srcnat </label> <label class="option"> <input type="radio" name="q6" value="b"> dstnat </label> <label class="option"> <input type="radio" name="q6" value="c"> forward </label> <label class="option"> <input type="radio" name="q6" value="d"> input </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>7. Berapa lama waktu propagasi DNS biasanya berlangsung?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q7" value="a" required> 5-10 menit </label> <label class="option"> <input type="radio" name="q7" value="b"> 1-24 jam </label> <label class="option"> <input type="radio" name="q7" value="c"> 1-7 hari </label> <label class="option"> <input type="radio" name="q7" value="d"> Instant/langsung </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>8. Folder default untuk menyimpan file website di Apache adalah?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q8" value="a" required> /home/www/ </label> <label class="option"> <input type="radio" name="q8" value="b"> /var/www/html/ </label> <label class="option"> <input type="radio" name="q8" value="c"> /usr/share/nginx/ </label> <label class="option"> <input type="radio" name="q8" value="d"> /etc/apache2/sites/ </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>9. Aplikasi apa yang digunakan untuk upload file ke server via SFTP di Windows?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q9" value="a" required> FileZilla </label> <label class="option"> <input type="radio" name="q9" value="b"> WinSCP </label> <label class="option"> <input type="radio" name="q9" value="c"> Notepad++ </label> <label class="option"> <input type="radio" name="q9" value="d"> PuTTY </label>
+       </div>
+      </div>
+      <div class="question">
+       <h4>10. Bagaimana cara memastikan instalasi berhasil?</h4>
+       <div class="options"><label class="option"> <input type="radio" name="q10" value="a" required> Restart server berkali-kali </label> <label class="option"> <input type="radio" name="q10" value="b"> Mengakses domain dari jaringan luar dan website muncul </label> <label class="option"> <input type="radio" name="q10" value="c"> Cek log error di server </label> <label class="option"> <input type="radio" name="q10" value="d"> Menunggu email konfirmasi </label>
+       </div>
+      </div><button type="submit" class="btn" id="submit-btn">Kirim Jawaban</button>
+     </form>
+     <div id="result" style="display: none;"></div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      page_title: "📡 Webserver dan DNS Public",
+      quiz_title: "📝 Quiz Pemahaman Materi",
+      quiz_button_text: "Mulai Quiz 📝",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#764ba2",
+      font_family: "Segoe UI",
+      font_size: 16
+    };
+
+    let config = {};
+    let isSubmitting = false;
+    let isQuizUnlocked = false;
+    const QUIZ_PASSWORD = "bukaquiz";
+
+    const correctAnswers = {
+      q1: 'b',
+      q2: 'b',
+      q3: 'b',
+      q4: 'b',
+      q5: 'b',
+      q6: 'b',
+      q7: 'b',
+      q8: 'b',
+      q9: 'b',
+      q10: 'b'
+    };
+
+    async function onConfigChange(newConfig) {
+      config = newConfig;
+      
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = 'Tahoma, Geneva, Verdana, sans-serif';
+      
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.body.style.fontSize = `${baseSize}px`;
+      
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      
+      document.body.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+      
+      document.querySelectorAll('.header, .content-card, .quiz-section, .cta-section').forEach(el => {
+        el.style.background = surfaceColor;
+        el.style.color = textColor;
+      });
+      
+      document.querySelectorAll('.step, .question').forEach(el => {
+        el.style.background = `${surfaceColor}f8`;
+      });
+      
+      document.querySelectorAll('.substep, .option').forEach(el => {
+        el.style.background = surfaceColor;
+      });
+      
+      document.querySelectorAll('h1, h2, h3').forEach(el => {
+        el.style.color = primaryColor;
+      });
+      
+      document.querySelectorAll('h4').forEach(el => {
+        el.style.color = secondaryColor;
+      });
+      
+      document.querySelectorAll('.step-number').forEach(el => {
+        el.style.background = primaryColor;
+      });
+      
+      document.querySelectorAll('.step').forEach(el => {
+        el.style.borderLeftColor = primaryColor;
+      });
+      
+      document.querySelectorAll('.btn').forEach(el => {
+        el.style.background = primaryColor;
+      });
+      
+      document.querySelectorAll('.back-btn').forEach(el => {
+        el.style.background = secondaryColor;
+      });
+      
+      document.getElementById('page-title').textContent = config.page_title || defaultConfig.page_title;
+      document.getElementById('quiz-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+      document.getElementById('go-to-quiz').textContent = config.quiz_button_text || defaultConfig.quiz_button_text;
+      
+      document.querySelector('h1').style.fontSize = `${baseSize * 2}px`;
+      document.querySelectorAll('h2').forEach(el => el.style.fontSize = `${baseSize * 1.5}px`);
+      document.querySelectorAll('h3').forEach(el => el.style.fontSize = `${baseSize * 1.25}px`);
+      document.querySelectorAll('h4').forEach(el => el.style.fontSize = `${baseSize}px`);
+      document.querySelectorAll('p, li, label').forEach(el => el.style.fontSize = `${baseSize}px`);
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        // Data is write-only for this quiz application
+      }
+    };
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo(0, 0);
+      
+      if (pageId === 'quiz-page' && !isQuizUnlocked) {
+        document.getElementById('password-overlay').style.display = 'flex';
+        setTimeout(() => {
+          document.getElementById('quiz-password').focus();
+        }, 100);
+      }
+    }
+
+    function unlockQuiz() {
+      const passwordInput = document.getElementById('quiz-password');
+      const errorMessage = document.getElementById('password-error');
+      const enteredPassword = passwordInput.value;
+      
+      if (enteredPassword === QUIZ_PASSWORD) {
+        isQuizUnlocked = true;
+        document.getElementById('password-overlay').style.display = 'none';
+        passwordInput.value = '';
+        errorMessage.classList.remove('show');
+        passwordInput.classList.remove('error');
+      } else {
+        passwordInput.classList.add('error');
+        errorMessage.classList.add('show');
+        passwordInput.value = '';
+        setTimeout(() => {
+          passwordInput.classList.remove('error');
+          passwordInput.focus();
+        }, 500);
+      }
+    }
+
+    document.getElementById('go-to-quiz').addEventListener('click', () => {
+      showPage('quiz-page');
+    });
+
+    document.getElementById('back-to-material').addEventListener('click', () => {
+      showPage('material-page');
+    });
+
+    document.getElementById('unlock-quiz').addEventListener('click', unlockQuiz);
+
+    document.getElementById('quiz-password').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        unlockQuiz();
+      }
+    });
+
+    document.getElementById('quiz-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (isSubmitting) return;
+      
+      const studentName = document.getElementById('student-name').value.trim();
+      if (!studentName) {
+        showResult('Mohon masukkan nama Anda!', 'warning');
+        return;
+      }
+      
+      isSubmitting = true;
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Mengirim...<span class="loading"></span>';
+      
+      let score = 0;
+      const totalQuestions = 10;
+      
+      for (let i = 1; i <= totalQuestions; i++) {
+        const answer = document.querySelector(`input[name="q${i}"]:checked`);
+        if (answer && answer.value === correctAnswers[`q${i}`]) {
+          score++;
+        }
+      }
+      
+      const percentage = (score / totalQuestions) * 100;
+      
+      const result = await window.dataSdk.create({
+        id: Date.now().toString(),
+        name: studentName,
+        score: score,
+        total: totalQuestions,
+        timestamp: new Date().toISOString()
+      });
+      
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Kirim Jawaban';
+      
+      if (result.isOk) {
+        let resultClass = 'success';
+        let resultMessage = '';
+        
+        if (percentage >= 80) {
+          resultMessage = `🎉 Luar Biasa, ${studentName}!<br>Skor Anda: ${score}/${totalQuestions} (${percentage}%)<br>Pemahaman Anda sangat baik!`;
+        } else if (percentage >= 60) {
+          resultMessage = `👍 Bagus, ${studentName}!<br>Skor Anda: ${score}/${totalQuestions} (${percentage}%)<br>Terus tingkatkan pemahaman Anda!`;
+          resultClass = 'warning';
+        } else {
+          resultMessage = `📚 ${studentName}, tetap semangat!<br>Skor Anda: ${score}/${totalQuestions} (${percentage}%)<br>Pelajari kembali materi dengan lebih teliti.`;
+          resultClass = 'warning';
+        }
+        
+        showResult(resultMessage, resultClass);
+        document.getElementById('quiz-form').reset();
+      } else {
+        showResult('Terjadi kesalahan saat menyimpan hasil. Silakan coba lagi.', 'warning');
+      }
+    });
+
+    function showResult(message, type) {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = message;
+      resultDiv.className = `result ${type}`;
+      resultDiv.style.display = 'block';
+      resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function initApp() {
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+
+      if (window.elementSdk) {
+        config = window.elementSdk.config;
+        await onConfigChange(config);
+
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  cfg.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  cfg.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  cfg.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  cfg.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  cfg.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || defaultConfig.font_family,
+              set: (value) => {
+                cfg.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || defaultConfig.font_size,
+              set: (value) => {
+                cfg.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ["page_title", cfg.page_title || defaultConfig.page_title],
+            ["quiz_title", cfg.quiz_title || defaultConfig.quiz_title],
+            ["quiz_button_text", cfg.quiz_button_text || defaultConfig.quiz_button_text]
+          ])
+        });
+      }
+    }
+
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a038a6cb425f3c3',t:'MTc2MzQyNzczMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
